@@ -117,7 +117,7 @@ class HaikuGen:
 
         ret = f"Input: {starter.word.ljust(col_width // 2)} ({starter.syllables})\n\n"
         ret += "Output:\n"
-        for line, total in zip(poem, totals, strict=False):
+        for line, total in zip(poem, totals, strict=True):
             ret += self._fmt_line(line).ljust(col_width) + f" ({total})\n"
         return ret
 
