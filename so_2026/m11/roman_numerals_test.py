@@ -12,8 +12,7 @@ class RomanNumeralsTest(unittest.TestCase):
     def test_pypi_library_roundtrip(self, *, verbose: bool = False) -> None:
         for i in range(1, 5_000):
             self.assertEqual(i, from_roman(to_roman(i)))
-            if verbose:
-                print(f"{i:5d}  ", to_roman(i))
+            verbose and print(f"{i:5d}  ", to_roman(i))
 
     def test_roman_to_decimal(self) -> None:
         for i in range(1, 4_000):

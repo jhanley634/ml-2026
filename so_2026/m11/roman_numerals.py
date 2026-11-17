@@ -36,6 +36,6 @@ def roman_to_decimal(roman: str) -> int:
     return b
 
 
-if __name__ == "__main__":
-    dec = roman_to_decimal(input("Enter the Roman numeral: "))
-    print(f"Your Roman numeral is {dec}")
+# if __name__ == "__main__":
+#    dec = roman_to_decimal(input("Enter the Roman numeral: "))
+#    print(f"Your Roman numeral is {dec}")

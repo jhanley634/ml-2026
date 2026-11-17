@@ -82,8 +82,7 @@ class HashSet:
         probes = self._put1(key)
         self.chain_length[probes] += 1
         biggest = max(self.chain_length.keys())
-        if biggest > 0 and verbose:
-            print({i: self.chain_length[i] for i in range(biggest)})
+        biggest > 0 and verbose and print({i: self.chain_length[i] for i in range(biggest)})
 
     def _resize(self) -> None:
         old_arr = self.arr
