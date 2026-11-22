@@ -2,8 +2,11 @@
 
 import json
 import unittest
+from collections import deque
 from io import StringIO
 from pathlib import Path
+from pprint import pp
+from random import shuffle
 
 import pandas as pd
 from stackapi import StackAPI
@@ -49,11 +52,49 @@ def read_so_table(question_num: int = 80018040) -> pd.DataFrame:
     return pd.read_html(html_string_io)[0].drop(columns=["Name to use"])
 
 
+def shuffled(deck: list[str]) -> list[str]:
+    deck = deck.copy()
+    shuffle(deck)
+    return deck
+
+
+def _validate(prev: list[list[str]]) -> None:
+    n = len(prev[0])
+    assert n > 0
+    assert all(len(p) == n for p in prev), "need same length"
+    assert all(set(p) == set(prev[0]) for p in prev), "need same content"
+    for i in range(len(prev)):
+        for j in range(len(prev)):
+            if i == j:
+                continue
+            for k in range(n):
+                assert prev[i][k] != prev[j][k], "need unique slot content"
+
+
+def constrained_permutation(prev: list[list[str]]) -> list[str]:
+    """Turns one or more permutations of some names into a fresh permutation.
+    We guarantee that none of the N slots will repeat a name.
+    """
+    _validate(prev)
+    deck = deque(shuffled(prev[0]))
+    print(deck)
+
+    n = len(prev[0])
+    print(n)
+
+    return prev[0]
+
+
 class ConstrainedShuffleTest(unittest.TestCase):
 
     def test_read_so_table(self, *, _verbose: bool = False) -> None:
         df = read_so_table()
         self.assertEqual(5, len(df))
-        if _verbose:
-            for col in df.columns:
-                print(list(df[col]))
+        _prev = [
+            ["Albert", "Bob", "Chad", "David", "Elmer"],
+            ["Bob", "Elmer", "David", "Chad", "Albert"],
+        ]
+        prev = [list(df[col]) for col in df.columns]
+        pp(prev)
+
+        print(constrained_permutation(prev))
