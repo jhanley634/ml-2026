@@ -77,12 +77,22 @@ def constrained_permutation(prev: list[list[str]]) -> list[str]:
     """
     _validate(prev)
     deck = deque(shuffled(prev[0]))
-    print(deck)
+    perm: list[str] = []  # invariant: slot k is unique across the prev slot k values
+    n = len(deck)
+    while len(perm) < n:
+        good = False
+        while not good:
+            name = deck.pop()
+            # print(deck, "\t", name)
+            k = len(perm)
+            good = all(p[k] != name for p in prev)
+            if good:
+                perm.append(name)
+            else:
+                deck.extendleft([name])
 
-    n = len(prev[0])
-    print(n)
-
-    return prev[0]
+    assert len(perm) == n
+    return perm
 
 
 class ConstrainedShuffleTest(unittest.TestCase):
@@ -90,11 +100,20 @@ class ConstrainedShuffleTest(unittest.TestCase):
     def test_read_so_table(self, *, _verbose: bool = False) -> None:
         df = read_so_table()
         self.assertEqual(5, len(df))
-        _prev = [
+        prev = [list(df[col]) for col in df.columns]
+        prev2 = [
             ["Albert", "Bob", "Chad", "David", "Elmer"],
             ["Bob", "Elmer", "David", "Chad", "Albert"],
         ]
-        prev = [list(df[col]) for col in df.columns]
-        pp(prev)
+        assert prev == prev2
+        prev3 = [
+            *prev2.copy(),
+            ["David", "Chad", "Elmer", "Albert", "Bob"],
+        ]
+        _prev4 = [
+            *prev3.copy(),
+            ["Chad", "Albert", "Bob", "Elmer", "David"],
+        ]
+        pp(prev3)
 
-        print(constrained_permutation(prev))
+        print(constrained_permutation(prev3))
