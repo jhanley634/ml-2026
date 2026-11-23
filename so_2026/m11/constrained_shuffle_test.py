@@ -16,7 +16,7 @@ CACHE_DIR = Path("/tmp/k/question")
 
 
 def _get_title_and_body(question_num: int) -> tuple[str, str]:
-    CACHE_DIR.mkdir(exist_ok=True)
+    CACHE_DIR.mkdir(exist_ok=True, parents=True)
     cache_file = CACHE_DIR / f"{question_num}.json"
     if not cache_file.exists():  # pragma: no cover
         site = StackAPI("stackoverflow")
@@ -97,18 +97,17 @@ class ConstrainedShuffleTest(unittest.TestCase):
 
     def test_read_so_table(self) -> None:
         df = read_so_table()
-        self.assertEqual(5, len(df))
-        prev = [list(df[col]) for col in df.columns]
-        prev2 = [
+        prev_so = [list(df[col]) for col in df.columns]
+        prev = [
             ["Albert", "Bob", "Chad", "David", "Elmer"],
             ["Bob", "Elmer", "David", "Chad", "Albert"],
         ]
-        assert prev == prev2
-        prev2 += [
+        assert prev_so == prev
+        prev += [
             ["David", "Chad", "Elmer", "Albert", "Bob"],
             ["Chad", "Albert", "Bob", "Elmer", "David"],
             # ["Elmer", "David", "Albert", "Bob", "Chad"],
         ]
         # Clearly that last one can't be added, as we are "full" at that point.
 
-        self.assertEqual(5, len(constrained_permutation(prev2)))
+        self.assertEqual(5, len(constrained_permutation(prev)))
