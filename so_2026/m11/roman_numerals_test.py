@@ -9,10 +9,11 @@ from so_2026.m11.roman_numerals import roman_to_decimal
 
 class RomanNumeralsTest(unittest.TestCase):
 
-    def test_pypi_library_roundtrip(self, *, _verbose: bool = False) -> None:
+    def test_pypi_library_roundtrip(self, *, verbose: bool = False) -> None:
         for i in range(1, 5_000):
             self.assertEqual(i, from_roman(to_roman(i)))
-            # _verbose and print(f"{i:5d}  ", to_roman(i))
+            if verbose:  # pragma: no cover
+                print(f"{i:5d}  ", to_roman(i))
 
     def test_roman_to_decimal(self) -> None:
         for i in range(1, 4_000):

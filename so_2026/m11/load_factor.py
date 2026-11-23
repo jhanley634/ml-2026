@@ -74,15 +74,16 @@ class HashSet:
         self.size += 1
         return probes
 
-    def put(self, key: str, *, _verbose: bool = False) -> None:
+    def put(self, key: str, *, verbose: bool = False) -> None:
         assert key
         if self.size + 1 >= self.load_factor * self.capacity:
             self._resize()
 
         probes = self._put1(key)
         self.chain_length[probes] += 1
-        # biggest = max(self.chain_length.keys())
-        # biggest > 0 and _verbose and print({i: self.chain_length[i] for i in range(biggest)})
+        biggest = max(self.chain_length.keys())
+        if biggest > 0 and verbose:  # pragma: no cover
+            print({i: self.chain_length[i] for i in range(biggest)})
 
     def _resize(self) -> None:
         old_arr = self.arr

@@ -18,7 +18,7 @@ CACHE_DIR = Path("/tmp/k/question")
 def _get_title_and_body(question_num: int) -> tuple[str, str]:
     CACHE_DIR.mkdir(exist_ok=True)
     cache_file = CACHE_DIR / f"{question_num}.json"
-    if not cache_file.exists():
+    if not cache_file.exists():  # pragma: no cover
         site = StackAPI("stackoverflow")
         q = site.fetch(f"questions/{question_num}", filter="withbody")
         # filter types:  https://api.stackexchange.com/docs/filters , /create-filter
@@ -82,7 +82,6 @@ def constrained_permutation(prev: list[list[str]]) -> list[str]:
         good = False
         while not good:
             name = deck.pop()
-            # print(deck, "\t", name)
             k = len(perm)
             good = all(p[k] != name for p in prev)
             if good:
@@ -90,14 +89,13 @@ def constrained_permutation(prev: list[list[str]]) -> list[str]:
             else:
                 deck.extendleft([name])
 
-    assert len(perm) == n
     _validate([*prev, perm])
     return perm
 
 
 class ConstrainedShuffleTest(unittest.TestCase):
 
-    def test_read_so_table(self, *, _verbose: bool = False) -> None:
+    def test_read_so_table(self) -> None:
         df = read_so_table()
         self.assertEqual(5, len(df))
         prev = [list(df[col]) for col in df.columns]
