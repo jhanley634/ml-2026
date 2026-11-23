@@ -5,7 +5,6 @@ import unittest
 from collections import deque
 from io import StringIO
 from pathlib import Path
-from pprint import pp
 from random import shuffle
 
 import pandas as pd
@@ -92,6 +91,7 @@ def constrained_permutation(prev: list[list[str]]) -> list[str]:
                 deck.extendleft([name])
 
     assert len(perm) == n
+    _validate([*prev, perm])
     return perm
 
 
@@ -106,14 +106,11 @@ class ConstrainedShuffleTest(unittest.TestCase):
             ["Bob", "Elmer", "David", "Chad", "Albert"],
         ]
         assert prev == prev2
-        prev3 = [
-            *prev2.copy(),
+        prev2 += [
             ["David", "Chad", "Elmer", "Albert", "Bob"],
-        ]
-        _prev4 = [
-            *prev3.copy(),
             ["Chad", "Albert", "Bob", "Elmer", "David"],
+            # ["Elmer", "David", "Albert", "Bob", "Chad"],
         ]
-        pp(prev3)
+        # Clearly that last one can't be added, as we are "full" at that point.
 
-        print(constrained_permutation(prev3))
+        self.assertEqual(5, len(constrained_permutation(prev2)))
