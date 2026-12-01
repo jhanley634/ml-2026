@@ -85,7 +85,7 @@ def _store_example_data(engine: Engine) -> tuple[pd.DataFrame, pd.DataFrame]:
     return trades, quotes
 
 
-query = """
+query_no_null = """
     SELECT
         t.trade_id,
         t.symbol,
@@ -104,7 +104,7 @@ query = """
 """
 
 
-query = """
+query_lateral = """
 SELECT t.*, q.bid
 FROM trade t
 LEFT JOIN (
@@ -120,6 +120,20 @@ LEFT JOIN (
         AND q3.ts <= t2.ts
     )
 ) q ON q.symbol = t.symbol AND q.trade_ts = t.ts
+"""
+
+
+query = """
+SELECT t.*, (
+        SELECT q.bid
+        FROM quote q
+        WHERE q.symbol = t.symbol
+          AND q.ts <= t.ts
+        ORDER BY q.ts DESC
+        LIMIT 1
+    ) AS bid
+FROM trade AS t
+ORDER BY t.ts
 """
 
 
