@@ -26,12 +26,19 @@ class StreamTest(unittest.TestCase):
         return super().setUp()
 
     def test_merge_streams(self) -> None:
+        def check(
+            x: NDArray[np.int32],
+            y: NDArray[np.int32],
+        ) -> None:
 
-        events = list(merge_event_streams(self.a, self.b))
-        self.assertEqual(
-            events,
-            sorted(events),
-        )
+            events = list(merge_event_streams(x, y))
+            self.assertEqual(
+                events,
+                sorted(events),
+            )
+
+        check(self.a, self.b)
+        check(self.b, self.a)
 
     def test_window(self, window_size: int = 3, *, verbose: bool = False) -> None:
 
@@ -40,4 +47,4 @@ class StreamTest(unittest.TestCase):
             self.assertTrue(len(s_to_e) <= window_size)
             for i in range(window_size):
                 if (event := s_to_e.get(e.stamp + i)) and verbose:
-                    print(event)
+                    print(event)  # pragma: no cover
