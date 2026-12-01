@@ -104,6 +104,25 @@ query = """
 """
 
 
+query = """
+SELECT t.*, q.bid
+FROM trade t
+LEFT JOIN (
+    SELECT t2.symbol, t2.ts as trade_ts, q2.ts as quote_ts, q2.bid
+    FROM trade t2
+    CROSS JOIN quote q2
+    WHERE q2.symbol = t2.symbol
+    AND q2.ts <= t2.ts
+    AND q2.ts = (
+        SELECT MAX(q3.ts)
+        FROM quote q3
+        WHERE q3.symbol = t2.symbol
+        AND q3.ts <= t2.ts
+    )
+) q ON q.symbol = t.symbol AND q.trade_ts = t.ts
+"""
+
+
 def main() -> None:
     engine = sa.create_engine(f"sqlite:///{DB_TABLE}")
     trades, quotes = _store_example_data(engine)
