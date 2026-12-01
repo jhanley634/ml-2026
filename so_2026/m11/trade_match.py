@@ -4,49 +4,85 @@
 
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import sqlalchemy as sa
+from sqlalchemy import Engine, text
 
 TEMP = Path("/tmp")
 DB_TABLE = TEMP / "trading.sqlite"
 
 
-def main() -> None:
+def _create_tables(engine: Engine) -> None:
+    creates = [
+        """
+        CREATE TABLE  IF NOT EXISTS  trade (
+                trade_id BIGINT PRIMARY KEY,
+                symbol TEXT,
+                ts DATETIME,
+                trade_price FLOAT,
+                FOREIGN KEY (symbol) REFERENCES quote(symbol)
+        )
+        """,
+        "DELETE FROM trade",
+        """
+        CREATE TABLE  IF NOT EXISTS  quote (
+                symbol TEXT,
+                ts DATETIME,
+                bid FLOAT,
+                PRIMARY KEY (symbol, ts)
+        )
+        """,
+        "CREATE INDEX  IF NOT EXISTS  idx_quote_ts ON quote(ts)",
+        "DELETE FROM quote",
+    ]
+    with engine.connect() as conn:
+        for create in creates:
+            conn.execute(text(create.strip()))
+        conn.commit()
+
+
+def _get_example_data() -> tuple[pd.DataFrame, pd.DataFrame]:
+    tz = ZoneInfo("America/New_York")
     trades = pd.DataFrame(
         {
             "trade_id": [1, 2, 3, 4, 5],
             "symbol": ["A", "A", "B", "B", "C"],
             "ts": [
-                datetime(2026, 11, 1, 9, 30, 2),
-                datetime(2026, 11, 1, 9, 30, 5),
-                datetime(2026, 11, 1, 9, 30, 1),
-                datetime(2026, 11, 1, 9, 30, 5),
-                datetime(2026, 11, 1, 9, 30, 5),
+                datetime(2026, 11, 1, 9, 30, 2, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 5, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 1, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 5, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 5, tzinfo=tz),
             ],
             "trade_price": [100.1, 100.3, 200.1, 200.4, 300.0],
-        }
+        },
     )
     quotes = pd.DataFrame(
         {
             "symbol": ["B", "A", "B", "A"],
             "ts": [
-                datetime(2026, 11, 1, 9, 30, 4),
-                datetime(2026, 11, 1, 9, 30, 3),
-                datetime(2026, 11, 1, 9, 30, 2),
-                datetime(2026, 11, 1, 9, 30, 0),
+                datetime(2026, 11, 1, 9, 30, 4, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 3, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 2, tzinfo=tz),
+                datetime(2026, 11, 1, 9, 30, 0, tzinfo=tz),
             ],
             "bid": [200.2, 100.2, 200.0, 100.0],
-        }
+        },
     )
+    return trades, quotes
 
+
+def main() -> None:
+    trades, quotes = _get_example_data()
     trades = trades.sort_values(["ts", "symbol"]).reset_index(drop=True)
     quotes = quotes.sort_values(["ts", "symbol"]).reset_index(drop=True)
 
     engine = sa.create_engine(f"sqlite:///{DB_TABLE}")
-
-    trades.to_sql("trade", engine, if_exists="replace", index=False)
-    quotes.to_sql("quote", engine, if_exists="replace", index=False)
+    _create_tables(engine)
+    trades.to_sql("trade", engine, if_exists="append", index=False)
+    quotes.to_sql("quote", engine, if_exists="append", index=False)
 
     result = pd.merge_asof(
         trades,
