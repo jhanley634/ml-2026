@@ -3,14 +3,19 @@
 # from https://stackoverflow.com/questions/80019601/match-each-trade-to-latest-quote
 
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
+import sqlalchemy as sa
+
+TEMP = Path("/tmp")
+DB_TABLE = TEMP / "trading.sqlite"
 
 
 def main() -> None:
     trades = pd.DataFrame(
         {
-            "tradeId": [1, 2, 3, 4, 5],
+            "trade_id": [1, 2, 3, 4, 5],
             "symbol": ["A", "A", "B", "B", "C"],
             "ts": [
                 datetime(2026, 11, 1, 9, 30, 2),
@@ -19,7 +24,7 @@ def main() -> None:
                 datetime(2026, 11, 1, 9, 30, 5),
                 datetime(2026, 11, 1, 9, 30, 5),
             ],
-            "tradePrice": [100.1, 100.3, 200.1, 200.4, 300.0],
+            "trade_price": [100.1, 100.3, 200.1, 200.4, 300.0],
         }
     )
     quotes = pd.DataFrame(
@@ -38,6 +43,11 @@ def main() -> None:
     trades = trades.sort_values(["ts", "symbol"]).reset_index(drop=True)
     quotes = quotes.sort_values(["ts", "symbol"]).reset_index(drop=True)
 
+    engine = sa.create_engine(f"sqlite:///{DB_TABLE}")
+
+    trades.to_sql("trade", engine, if_exists="replace", index=False)
+    quotes.to_sql("quote", engine, if_exists="replace", index=False)
+
     result = pd.merge_asof(
         trades,
         quotes,
@@ -47,7 +57,7 @@ def main() -> None:
         allow_exact_matches=True,
     )
     result = result.rename(columns={"ts_x": "ts", "ts_y": "matched_quote_ts"})
-    result = result[["tradeId", "symbol", "ts", "tradePrice", "bid"]]
+    result = result[["trade_id", "symbol", "ts", "trade_price", "bid"]]
 
     print(result)
 
