@@ -74,20 +74,39 @@ def _get_example_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     return trades, quotes
 
 
-def _store_example_data() -> None:
+def _store_example_data(engine: Engine) -> tuple[pd.DataFrame, pd.DataFrame]:
     trades, quotes = _get_example_data()
     trades = trades.sort_values(["ts", "symbol"]).reset_index(drop=True)
     quotes = quotes.sort_values(["ts", "symbol"]).reset_index(drop=True)
 
-    engine = sa.create_engine(f"sqlite:///{DB_TABLE}")
     _create_tables(engine)
     trades.to_sql("trade", engine, if_exists="append", index=False)
     quotes.to_sql("quote", engine, if_exists="append", index=False)
     return trades, quotes
 
 
+query = """
+    SELECT
+        t.trade_id,
+        t.symbol,
+        t.ts,
+        t.trade_price,
+        q.bid
+    FROM trade t
+    JOIN quote q ON t.symbol = q.symbol
+    WHERE q.ts = (
+        SELECT MAX(q2.ts)
+        FROM quote q2
+        WHERE q2.symbol = t.symbol
+        AND q2.ts <= t.ts
+    )
+    ORDER BY t.ts
+"""
+
+
 def main() -> None:
-    trades, quotes = _store_example_data()
+    engine = sa.create_engine(f"sqlite:///{DB_TABLE}")
+    trades, quotes = _store_example_data(engine)
     result = pd.merge_asof(
         trades,
         quotes,
@@ -96,10 +115,11 @@ def main() -> None:
         direction="backward",
         allow_exact_matches=True,
     )
-    result = result.rename(columns={"ts_x": "ts", "ts_y": "matched_quote_ts"})
-    result = result[["trade_id", "symbol", "ts", "trade_price", "bid"]]
-
     print(result)
+
+    with engine.connect() as conn:
+        result = pd.read_sql(query, conn)
+        print(result)
 
 
 if __name__ == "__main__":
