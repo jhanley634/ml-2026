@@ -30,14 +30,13 @@ N = 1_000_000
 TRIALS = 100_000
 
 
-def _gen(n: int, trials: int = TRIALS) -> Generator[dict[str, int]]:
-    for i in range(trials):
-        a, b = random_pair(n)
-        yield {"i": i, "a": a, "b": b}
+def plot(n: int = N) -> None:  # pragma: no cover
+    def gen(n: int, trials: int = TRIALS) -> Generator[dict[str, int]]:
+        for i in range(trials):
+            a, b = random_pair(n)
+            yield {"i": i, "a": a, "b": b}
 
-
-def plot(n: int = N) -> None:
-    df = pd.DataFrame(_gen(n))
+    df = pd.DataFrame(gen(n))
 
     plt.figure()
     sns.kdeplot(np.array(df["a"]), fill=True, color="blue", label="KDE of a")
@@ -61,4 +60,4 @@ class RandomPairTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    plot()
+    plot()  # pragma: no cover
