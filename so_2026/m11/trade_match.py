@@ -18,19 +18,19 @@ def _create_tables(engine: Engine) -> None:
     creates = [
         """
         CREATE TABLE  IF NOT EXISTS  trade (
-                trade_id BIGINT PRIMARY KEY,
-                symbol TEXT,
-                ts DATETIME,
-                trade_price FLOAT,
+                trade_id     BIGINT    PRIMARY KEY,
+                symbol       TEXT      NOT NULL,
+                ts           DATETIME  NOT NULL,
+                trade_price  FLOAT     NOT NULL,
                 FOREIGN KEY (symbol) REFERENCES quote(symbol)
         )
         """,
         "DELETE FROM trade",
         """
         CREATE TABLE  IF NOT EXISTS  quote (
-                symbol TEXT,
-                ts DATETIME,
-                bid FLOAT,
+                symbol  TEXT,
+                ts      DATETIME,
+                bid     FLOAT     NOT NULL,
                 PRIMARY KEY (symbol, ts)
         )
         """,
@@ -74,7 +74,7 @@ def _get_example_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     return trades, quotes
 
 
-def main() -> None:
+def _store_example_data() -> None:
     trades, quotes = _get_example_data()
     trades = trades.sort_values(["ts", "symbol"]).reset_index(drop=True)
     quotes = quotes.sort_values(["ts", "symbol"]).reset_index(drop=True)
@@ -83,7 +83,11 @@ def main() -> None:
     _create_tables(engine)
     trades.to_sql("trade", engine, if_exists="append", index=False)
     quotes.to_sql("quote", engine, if_exists="append", index=False)
+    return trades, quotes
 
+
+def main() -> None:
+    trades, quotes = _store_example_data()
     result = pd.merge_asof(
         trades,
         quotes,
