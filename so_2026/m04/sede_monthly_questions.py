@@ -13,6 +13,10 @@ import seaborn as sns
 from cappa import invoke
 from matplotlib import pyplot as plt
 
+assert callable(invoke)
+assert isinstance(invoke, FunctionType)
+
+
 IN = Path("~/Downloads/QueryResults.csv").expanduser()
 OUT = Path("~/Desktop/monthly-questions.png").expanduser()
 
@@ -21,6 +25,7 @@ def plot(
     infile: Path = IN,
     outfile: Path = OUT,
     *,
+    log: bool = False,
     log_scale: bool = False,
 ) -> None:
     df = (
@@ -69,7 +74,7 @@ def plot(
     ax.set_xlabel("")
     ax.set_ylabel("Number of Questions")
 
-    if log_scale:
+    if log or log_scale:
         ax.set_yscale("log")
 
     ax.xaxis.set_major_locator(mdates.YearLocator())  # type: ignore[no-untyped-call]
@@ -81,8 +86,4 @@ def plot(
 
 
 if __name__ == "__main__":
-    assert callable(invoke)
-    assert isinstance(invoke, FunctionType)
-    assert type(invoke) is FunctionType
-
     invoke(plot)
