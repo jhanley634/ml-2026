@@ -5,10 +5,12 @@
 
 
 from pathlib import Path
+from types import FunctionType
 
 import matplotlib.dates as mdates
 import polars as pl
 import seaborn as sns
+from cappa import invoke
 from matplotlib import pyplot as plt
 
 IN = Path("~/Downloads/QueryResults.csv").expanduser()
@@ -18,6 +20,8 @@ OUT = Path("~/Desktop/monthly-questions.png").expanduser()
 def plot(
     infile: Path = IN,
     outfile: Path = OUT,
+    *,
+    log_scale: bool = False,
 ) -> None:
     df = (
         pl.read_csv(infile)
@@ -64,6 +68,10 @@ def plot(
     # sns.lineplot(ax=ax, data=df.to_pandas(), x="month", y="september", color="red", label="Sept")
     ax.set_xlabel("")
     ax.set_ylabel("Number of Questions")
+
+    if log_scale:
+        ax.set_yscale("log")
+
     ax.xaxis.set_major_locator(mdates.YearLocator())  # type: ignore[no-untyped-call]
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))  # type: ignore[no-untyped-call]
     plt.xticks(rotation=45)
@@ -73,4 +81,8 @@ def plot(
 
 
 if __name__ == "__main__":
-    plot()
+    assert callable(invoke)
+    assert isinstance(invoke, FunctionType)
+    assert type(invoke) is FunctionType
+
+    invoke(plot)
