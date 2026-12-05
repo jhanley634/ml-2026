@@ -30,8 +30,8 @@ describe("topNValues", () => {
     const result = topNValues([1, 2, 2, 3, 3, 3, 3], 3);
     expect(result).toEqual([
       [3, 3],
-      [3, 4],
       [3, 5],
+      [3, 4],
     ]);
   });
 
