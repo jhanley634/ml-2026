@@ -7,7 +7,7 @@ __pycache__/
 .ruff_cache/
 .safety-project.ini
 http_cache.sqlite
-so_2026/m12/node_modules/
-so_2026/m12/package-lock.json
-so_2026/m12/package.json
+so_2026/m12/top_k/node_modules/
+so_2026/m12/top_k/package-lock.json
+so_2026/m12/top_k/package.json
 tracker/
