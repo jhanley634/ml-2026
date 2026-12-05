@@ -3,13 +3,20 @@
 // Given N, and an input vector of M integers, returns M 2-tuples of
 // the form (val, idx), corresponding to the N largest values.
 // If multiple elements are tied, arbitrarily choose among them.
-// We can assert that M >= N.
 // (This "top N" problem is often referred to as a "top K" problem.)
-
-export function topNValues(arr: number[], n: number): number[] {
-  if (n <= 0 || arr.length === 0) {
-    return [];
+//
+export function topNValues(arr: number[], n: number): [number, number][] {
+  if (n < 1) {
+    throw new Error("Must request a positive number of elements");
   }
-  const sortedArr = [...arr].sort((a, b) => b - a);
-  return sortedArr.slice(0, n);
+  if (n > arr.length) {
+    throw new Error(
+      `Requested top ${n} elements from an array of length ${arr.length}.`,
+    );
+  }
+  const indexedArr = arr.map((val, idx) => [val, idx] as [number, number]);
+  indexedArr.sort((a, b) => b[0] - a[0]);
+
+  // Return the top N
+  return indexedArr.slice(0, n);
 }
