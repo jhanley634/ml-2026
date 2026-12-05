@@ -1,18 +1,18 @@
 // from https://stackoverflow.com/questions/80019766/get-the-n-largest-elements
 
-import { Heap } from "heap-js";
+import { createMinHeapTuple } from "./heap_util.ts";
 
-// Given N, and an input vector of M integers, returns M 2-tuples of
+// Given N, and an input vector of M integers, returns N 2-tuples of
 // the form (val, idx), corresponding to the N largest values.
 // If multiple elements are tied, arbitrarily choose among them.
 // Time complexity: O(M log N)
 // Space complexity: O(N)
 // (This "top N" problem is often referred to as a "top K" problem.)
 //
-export function topNValues(arr: number[], n: number): [number, number][] {
+export function topNTuples(arr: number[], n: number): [number, number][] {
   validateArgs(arr, n);
 
-  const heap = new Heap<[number, number]>((a, b) => a[0] - b[0]); // MinHeap
+  const heap = createMinHeapTuple();
 
   for (let i = 0; i < arr.length; i++) {
     const val = arr[i];
@@ -29,7 +29,7 @@ export function topNValues(arr: number[], n: number): [number, number][] {
     }
   }
 
-  // Extract elements from heap and reverse to get descending order
+  // Extract elements from heap in ascending order, then reverse for descending
   const result: [number, number][] = [];
   while (heap.size() > 0) {
     const popped = heap.pop();
@@ -37,6 +37,7 @@ export function topNValues(arr: number[], n: number): [number, number][] {
       result.push(popped);
     }
   }
+
   return result.reverse();
 }
 
