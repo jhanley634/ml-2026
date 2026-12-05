@@ -1,8 +1,9 @@
-import { MinHeap, topNValues } from "./top_k_elements.ts";
+import { Heap } from "heap-js";
+import { topNValues } from "./top_k_elements.ts";
 
 describe("MinHeap", () => {
   test("should maintain min-heap property", () => {
-    const heap = new MinHeap<number>((a, b) => a - b);
+    const heap = new Heap<number>((a, b) => a - b);
 
     heap.push(5);
     heap.push(3);
@@ -16,14 +17,14 @@ describe("MinHeap", () => {
   });
 
   test("should handle peek operation", () => {
-    const heap = new MinHeap<number>((a, b) => a - b);
+    const heap = new Heap<number>((a, b) => a - b);
 
     heap.push(5);
     heap.push(3);
     heap.push(8);
 
     expect(heap.peek()).toBe(3);
-    expect(heap.size).toBe(3);
+    expect(heap.size()).toBe(3);
   });
 });
 
