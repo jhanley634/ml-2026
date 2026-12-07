@@ -1,6 +1,6 @@
 // from https://stackoverflow.com/questions/80019766/get-the-n-largest-elements
 
-import { createMinHeapTuple } from "./heap_util.ts";
+import { createMinHeapTuple, validateArgs } from "./heap_util.ts";
 
 // Given N, and an input vector of M integers, returns N 2-tuples of
 // the form (val, idx), corresponding to the N largest values.
@@ -29,7 +29,6 @@ export function topNTuples(arr: number[], n: number): [number, number][] {
     }
   }
 
-  // Extract elements from heap in ascending order, then reverse for descending
   const result: [number, number][] = [];
   while (heap.size() > 0) {
     const popped = heap.pop();
@@ -39,15 +38,4 @@ export function topNTuples(arr: number[], n: number): [number, number][] {
   }
 
   return result.reverse();
-}
-
-function validateArgs(arr: number[], n: number): void {
-  if (n < 1) {
-    throw new Error("Must request a positive number of elements");
-  }
-  if (n > arr.length) {
-    throw new Error(
-      `Requested top ${n} elements from an array of length ${arr.length}.`,
-    );
-  }
 }

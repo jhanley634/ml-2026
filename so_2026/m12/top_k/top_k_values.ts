@@ -1,6 +1,6 @@
 // from https://stackoverflow.com/questions/80019766/get-the-n-largest-elements
 
-import { createMinHeap } from "./heap_util.ts";
+import { createMinHeap, validateArgs } from "./heap_util.ts";
 
 // Given N, and an input vector of M integers, returns the N largest values.
 // Time complexity: O(M log N)
@@ -26,7 +26,6 @@ export function topNValues(arr: number[], n: number): number[] {
     }
   }
 
-  // Extract elements from heap in ascending order, then reverse for descending
   const result: number[] = [];
   while (heap.size() > 0) {
     const popped = heap.pop();
@@ -36,15 +35,4 @@ export function topNValues(arr: number[], n: number): number[] {
   }
 
   return result.reverse();
-}
-
-function validateArgs(arr: number[], n: number): void {
-  if (n < 1) {
-    throw new Error("Must request a positive number of elements");
-  }
-  if (n > arr.length) {
-    throw new Error(
-      `Requested top ${n} elements from an array of length ${arr.length}.`,
-    );
-  }
 }

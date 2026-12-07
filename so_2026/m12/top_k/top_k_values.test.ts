@@ -1,26 +1,26 @@
-import { createMaxHeap } from "./heap_util.ts";
+import { createMinHeap } from "./heap_util.ts";
 import { topNValues } from "./top_k_values.ts";
 
 describe("Heap", () => {
   test("should maintain heap property", () => {
-    const heap = createMaxHeap<number>();
+    const heap = createMinHeap<number>();
 
     for (const value of [5, 3, 8, 1]) {
       heap.push(value);
     }
-    expect(heap.pop()).toBe(8);
-    expect(heap.pop()).toBe(5);
-    expect(heap.pop()).toBe(3);
     expect(heap.pop()).toBe(1);
+    expect(heap.pop()).toBe(3);
+    expect(heap.pop()).toBe(5);
+    expect(heap.pop()).toBe(8);
   });
 
   test("verify peek()", () => {
-    const heap = createMaxHeap<number>();
+    const heap = createMinHeap<number>();
 
     for (const value of [5, 3, 8]) {
       heap.push(value);
     }
-    expect(heap.peek()).toBe(8);
+    expect(heap.peek()).toBe(3);
     expect(heap.size()).toBe(3);
   });
 });
