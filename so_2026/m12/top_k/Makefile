@@ -7,6 +7,9 @@ test:
 	node --version
 	npx jest
 
+bench:
+	npx tsx top_k_values_benchmark.ts  > /tmp/benchmark_results.csv
+
 package.json: install
 
 install:
@@ -19,4 +22,4 @@ install:
 clean:
 	rm -rf  node_modules/  package*.json
 
-.PHONY: all test install clean
+.PHONY: all test bench install clean
