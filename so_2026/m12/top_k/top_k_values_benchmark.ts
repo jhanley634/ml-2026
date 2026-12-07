@@ -14,11 +14,11 @@ function measureTopNValues(arr: number[], n: number): number {
 }
 
 function runBenchmark(): void {
-  console.log("M,N,TimeMs"); // CSV header
+  console.log("m,n,time_ms"); // CSV header
 
   const testCases = [];
   for (let m = 1; m <= 2 ** 22; m *= 2) {
-    for (let n = 1; n <= m; n *= 2) {
+    for (let n = 1; n <= m / 1024; n *= 2) {
       testCases.push({ M: m, N: n });
     }
   }
