@@ -1,6 +1,7 @@
 #! /usr/bin/env python
 
 from datetime import datetime
+from datetime import timezone as tz
 
 from pyahoo import YahooFinance
 
@@ -122,6 +123,28 @@ data = {
         ]
     }
 }
+ctp = {
+    "currentTradingPeriod": {
+        "pre": {
+            "timezone": "EST",
+            "end": 1796999400,
+            "start": 1796979600,
+            "gmtoffset": -18000,
+        },
+        "regular": {
+            "timezone": "EST",
+            "end": 1797022800,
+            "start": 1796999400,
+            "gmtoffset": -18000,
+        },
+        "post": {
+            "timezone": "EST",
+            "end": 1797037200,
+            "start": 1797022800,
+            "gmtoffset": -18000,
+        },
+    },
+}
 
 
 def main(ticker: str = TICKER) -> None:
@@ -146,6 +169,10 @@ def main(ticker: str = TICKER) -> None:
         print(f"Hours received: {(td1 - td0).total_seconds() / 60 / 60}")
 
 
+def _fmt(t: int) -> str:
+    return datetime.fromtimestamp(t, tz=tz.utc)
+
+
 typical_output = """
 AAPL: 735 datapoints received.
 Data received for UTC 2026/12/11 01:30:00 to UTC 16:59:33
@@ -155,3 +182,10 @@ Hours received: 15.4925
 
 if __name__ == "__main__":
     main()
+
+    for period in ["pre", "regular", "post"]:
+        t = int(ctp["currentTradingPeriod"][period]["start"])
+        assert 1796979600 <= t <= 1797022800
+        print(_fmt(t))
+
+    print(_fmt(1797037200))
