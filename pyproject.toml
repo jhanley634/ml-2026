@@ -38,6 +38,7 @@ dependencies = [
     "pint >= 0.26.2",
     "pipdeptree >= 4.2.14",
     "polars >= 2.1.0",
+    "pyahoo>=1.0.1",
     "pyarrow >= 26.0.1",
     "pygame-ce >= 2.5.8",
     "pymc >= 6.4.0",
