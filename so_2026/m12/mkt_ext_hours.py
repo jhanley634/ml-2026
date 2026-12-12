@@ -5,6 +5,123 @@ from datetime import datetime
 from pyahoo import YahooFinance
 
 TICKER = "AAPL"
+# url will be https://query1.finance.yahoo.com/v8/finance/chart/AAPL
+
+params = {
+    "lang": "en-US",
+    "region": "US",
+    "interval": "1m",
+    "includePrePost": "true",
+    "includeAdjustedClose": "true",
+    "period1": 1796981400,
+    "period2": 1797067800,
+}
+
+data = {
+    "chart": {
+        "result": [
+            {
+                "meta": {
+                    "currency": "USD",
+                    "symbol": "AAPL",
+                    "exchangeName": "NMS",
+                    "isCMEFuture": False,
+                    "fullExchangeName": "NasdaqGS",
+                    "instrumentType": "EQUITY",
+                    "firstTradeDate": 345479400,
+                    "regularMarketTime": 1797022801,
+                    "hasPrePostMarketData": True,
+                    "gmtoffset": -18000,
+                    "timezone": "EST",
+                    "exchangeTimezoneName": "America/New_York",
+                    "regularMarketPrice": 338.65,
+                    "regularMarketChangePercent": -0.814,
+                    "fulldayPrice": 338.65,
+                    "fulldayChange": -1.969,
+                    "fulldayChangePercent": -0.577,
+                    "fiftyTwoWeekHigh": 360.83,
+                    "fiftyTwoWeekLow": 243.42,
+                    "regularMarketDayHigh": 342.353,
+                    "regularMarketDayLow": 338.17,
+                    "regularMarketVolume": 41328814,
+                    "longName": "Apple Inc.",
+                    "shortName": "Apple Inc.",
+                    "chartPreviousClose": 341.43,
+                    "previousClose": 341.43,
+                    "scale": 3,
+                    "priceHint": 2,
+                    "currentTradingPeriod": {
+                        "pre": {
+                            "timezone": "EST",
+                            "end": 1796999400,
+                            "start": 1796979600,
+                            "gmtoffset": -18000,
+                        },
+                        "regular": {
+                            "timezone": "EST",
+                            "end": 1797022800,
+                            "start": 1796999400,
+                            "gmtoffset": -18000,
+                        },
+                        "post": {
+                            "timezone": "EST",
+                            "end": 1797037200,
+                            "start": 1797022800,
+                            "gmtoffset": -18000,
+                        },
+                    },
+                    "tradingPeriods": {
+                        "pre": [
+                            [
+                                {
+                                    "timezone": "EST",
+                                    "end": 1796999400,
+                                    "start": 1796979600,
+                                    "gmtoffset": -18000,
+                                }
+                            ]
+                        ],
+                        "post": [
+                            [
+                                {
+                                    "timezone": "EST",
+                                    "end": 1797037200,
+                                    "start": 1797022800,
+                                    "gmtoffset": -18000,
+                                }
+                            ]
+                        ],
+                        "regular": [
+                            [
+                                {
+                                    "timezone": "EST",
+                                    "end": 1797022800,
+                                    "start": 1796999400,
+                                    "gmtoffset": -18000,
+                                }
+                            ]
+                        ],
+                    },
+                    "dataGranularity": "1m",
+                    "range": "",
+                    "validRanges": [
+                        "1d",
+                        "5d",
+                        "1mo",
+                        "3mo",
+                        "6mo",
+                        "1y",
+                        "2y",
+                        "5y",
+                        "10y",
+                        "ytd",
+                        "max",
+                    ],
+                },
+            }
+        ]
+    }
+}
 
 
 def main(ticker: str = TICKER) -> None:
@@ -27,6 +144,13 @@ def main(ticker: str = TICKER) -> None:
             f" {td1.strftime("UTC %H:%M:%S")}"
         )
         print(f"Hours received: {(td1 - td0).total_seconds() / 60 / 60}")
+
+
+typical_output = """
+AAPL: 735 datapoints received.
+Data received for UTC 2026/12/11 01:30:00 to UTC 16:59:33
+Hours received: 15.4925
+"""
 
 
 if __name__ == "__main__":
