@@ -44,13 +44,60 @@ def get_stop_info(stop_id: str) -> pd.DataFrame:
     return pd.read_sql(query, engine, params=(stop_id,))
 
 
-def demo() -> None:
-    if not DB_FILE.exists():
-        load_gtfs_data_to_sqlite()
+def solution() -> None:
+    engine = get_db_engine()
 
+    route_query = """
+    SELECT r.route_id, r.route_short_name, r.route_long_name, a.agency_name
+    FROM routes r
+    JOIN agency a ON r.agency_id = a.agency_id
+    ORDER BY r.route_short_name
+    """
+
+    all_routes = pd.read_sql(route_query, engine)
+    print("\nAll Routes:")
+    print(all_routes)
+
+    trip_query = """
+    SELECT t.trip_id, t.route_id, t.direction_id, r.route_short_name
+    FROM trips t
+    JOIN routes r ON t.route_id = r.route_id
+    WHERE r.route_id = ?
+    LIMIT 5
+    """
+
+    trips_for_route = pd.read_sql(trip_query, engine, params=("1",))
+    print("\nTrips for route 1:")
+    print(trips_for_route)
+
+    stop_query = """
+    SELECT st.stop_id, s.stop_name, st.arrival_time, st.departure_time
+    FROM stop_times st
+    JOIN stops s ON st.stop_id = s.stop_id
+    WHERE st.trip_id = ?
+    ORDER BY st.stop_sequence
+    LIMIT 10
+    """
+
+    sample_trip_query = """
+    SELECT trip_id FROM trips
+    WHERE route_id = '1'
+    LIMIT 1 OFFSET 12
+    """
+    sample_trip_id = pd.read_sql(sample_trip_query, engine).iloc[0, 0]
+
+    stops_for_trip = pd.read_sql(stop_query, engine, params=(sample_trip_id,))
+    print(f"\nStops for trip {sample_trip_id}:")
+    print(stops_for_trip)
+
+
+def demo() -> None:
     print("Route information:")
     print(get_route_info("1"))
 
 
 if __name__ == "__main__":
-    demo()
+    if not DB_FILE.exists():
+        load_gtfs_data_to_sqlite()
+
+    solution()
