@@ -1146,6 +1146,12 @@ wheels = [
 ]
 
 [[package]]
+name = "gazpacho"
+version = "1.1"
+source = { registry = "https://pkgs.safetycli.com/repository/self-ac894/pypi/simple/" }
+sdist = { url = "https://pkgs.safetycli.com/package/self-ac894/pypi/packages/1d/65/3151b3837e9fa0fa535524c56e535f88910c10a3703487d9aead154c1339/gazpacho-1.1.tar.gz", hash = "sha256:1579c1be2de05b5ded0a97107b179d12491392fb095aeab185b283ea48cd7010", size = 7872, upload-time = "2020-10-09T12:50:18.025Z" }
+
+[[package]]
 name = "gdal"
 version = "3.13.3"
 source = { registry = "https://pkgs.safetycli.com/repository/self-ac894/pypi/simple/" }
@@ -2199,15 +2205,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mathutils"
-version = "5.1.0"
-source = { registry = "https://pkgs.safetycli.com/repository/self-ac894/pypi/simple/" }
-sdist = { url = "https://pkgs.safetycli.com/package/self-ac894/pypi/packages/74/57/1b9ca6d44e0a79bac7702cd433191b58b6071d4b5167064c28a0e74e0402/mathutils-5.1.0.tar.gz", hash = "sha256:b171af9d6b54a12138c9dead4f5930a3faaf92387cc5ffaa82f18fbee1554168", size = 350638, upload-time = "2026-02-25T04:26:13.992Z" }
-wheels = [
-    { url = "https://pkgs.safetycli.com/package/self-ac894/pypi/packages/3a/96/babe697bb06232a6d1662d4fcebbe487e2a8dc21200ffe9280e022ae5e9b/mathutils-5.1.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5511a3fa173ddfc275416a77920f28bc31980cd65ff6354391a136e1d5ea9e15", size = 2655710, upload-time = "2026-02-25T04:26:40.113Z" },
-]
-
-[[package]]
 name = "matplotlib"
 version = "3.11.2"
 source = { registry = "https://pkgs.safetycli.com/repository/self-ac894/pypi/simple/" }
@@ -2281,6 +2278,7 @@ dependencies = [
     { name = "cappa" },
     { name = "certifi" },
     { name = "filelock" },
+    { name = "gazpacho" },
     { name = "gdal" },
     { name = "gitpython" },
     { name = "glom" },
@@ -2294,7 +2292,6 @@ dependencies = [
     { name = "kagglehub" },
     { name = "lxml" },
     { name = "markdown" },
-    { name = "mathutils" },
     { name = "mmh3" },
     { name = "nltk" },
     { name = "numpy" },
@@ -2360,6 +2357,7 @@ requires-dist = [
     { name = "cappa", specifier = ">=0.33.0" },
     { name = "certifi", specifier = ">=2026.10.23" },
     { name = "filelock", specifier = ">=4.3.0" },
+    { name = "gazpacho", specifier = ">=1.1" },
     { name = "gdal", specifier = ">=3.13.3" },
     { name = "gitpython", specifier = ">=3.2.1" },
     { name = "glom", specifier = ">=25.12.0" },
@@ -2373,7 +2371,6 @@ requires-dist = [
     { name = "kagglehub", specifier = ">=1.0.3" },
     { name = "lxml", specifier = ">=6.1.3" },
     { name = "markdown", specifier = ">=3.11.3" },
-    { name = "mathutils", specifier = ">=5.1.0" },
     { name = "mmh3", specifier = ">=5.3.1" },
     { name = "nltk", specifier = ">=3.10.4" },
     { name = "numpy", specifier = ">=2.5.5" },
