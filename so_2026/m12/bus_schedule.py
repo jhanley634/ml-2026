@@ -84,7 +84,10 @@ def solution() -> None:
     WHERE route_id = '1'
     LIMIT 1 OFFSET 12
     """
-    sample_trip_id = pd.read_sql(sample_trip_query, engine).iloc[0, 0]
+    sample_trip_id_raw = pd.read_sql(sample_trip_query, engine).iloc[0, 0]
+    sample_trip_id = ""
+    if isinstance(sample_trip_id_raw, bytes):
+        sample_trip_id = sample_trip_id_raw.decode("utf-8")
 
     stops_for_trip = pd.read_sql(stop_query, engine, params=(sample_trip_id,))
     print(f"\nStops for trip {sample_trip_id}:")
