@@ -15,7 +15,7 @@ SO_URL = "https://stackoverflow.com/questions/80018040/shuffle-so-item-is-differ
 CACHE_DIR = Path("/tmp/k/question")
 
 
-def _get_title_and_body(question_num: int) -> tuple[str, str]:
+def get_title_and_body(question_num: int) -> tuple[str, str]:
     CACHE_DIR.mkdir(exist_ok=True, parents=True)
     cache_file = CACHE_DIR / f"{question_num}.json"
     if not cache_file.exists():  # pragma: no cover
@@ -28,7 +28,6 @@ def _get_title_and_body(question_num: int) -> tuple[str, str]:
 
         item = q["items"][0]
         assert len(item["title"]) > 0
-        assert item["title"].startswith("Shuffle so item remains in same position, and ")
 
         with cache_file.open("w") as fout:
             json.dump(item, fout)
@@ -45,7 +44,9 @@ def _get_title_and_body(question_num: int) -> tuple[str, str]:
 def read_so_table(question_num: int = 80018040) -> pd.DataFrame:
     """Reads the first MarkDown table it encounters, and turns it into a DataFrame."""
 
-    _, body = _get_title_and_body(question_num)
+    title, body = get_title_and_body(question_num)
+    assert title.startswith("Shuffle so item remains in same position, and ")
+
     html_string_io = StringIO(body)
     # columns are:  "Name list", "Previous name"
     return pd.read_html(html_string_io)[0].drop(columns=["Name to use"])
