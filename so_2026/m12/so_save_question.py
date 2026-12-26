@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import requests_cache
 from cappa import invoke
 from stackapi import StackAPI
 
@@ -23,6 +24,10 @@ def so_save_question(question_num: int) -> Path:
     """
     Queries the SO public API and saves question in JSON format.
     """
+    requests_cache.install_cache(
+        cache_name=f"{CACHE_DIR}/so_cache",
+        expire_after=TTL,
+    )
     so = StackAPI("stackoverflow")
     params = {"filter": "withbody", "page": 1}
     answers = so.fetch("questions/{id}/answers", id=question_num, **params)
@@ -59,7 +64,7 @@ def display_question(infile: Path) -> None:
         print(f"No question data found in {infile}")
         raise ValueError
 
-    assert len(items) == 1, len(items)
+    assert len(items) == 1
     q = items[0]
     print(q["title"])
     print(q["link"])
@@ -101,7 +106,8 @@ def _display_answer(answer: dict[str, Any], answer_index: int) -> None:
     print(f"\nAnswer {answer_index}:")
     print(dashes)
 
-    print("By: ", answer["owner"])
+    owner = answer["owner"]
+    print("By: ", owner["display_name"])
 
     score = answer.get("score", 0)
     print(f"Score: {score}")
