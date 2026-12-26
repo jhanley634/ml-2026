@@ -16,8 +16,13 @@ TTL = 86_400
 
 # https://api.stackexchange.com/2.3/answer/80024289/?pagesize=100&page=1&filter=withbody&site=stackoverflow
 
+q, ans = (
+    80024259,
+    80024289,
+)
 
-def so_save_question(question_num: int = 80024259) -> Path:
+
+def so_save_question(question_num: int = q) -> Path:
     """
     Queries the SO public API and saves question in JSON format.
     """
@@ -28,14 +33,20 @@ def so_save_question(question_num: int = 80024259) -> Path:
     title, _body = get_title_and_body(question_num)
     assert title == "Why does my script using angr only try to input empty strings?"
 
-    api_url = f"https://api.stackexchange.com/2.3/questions/{question_num}"
+    url = f"https://api.stackexchange.com/2.3/answers/{ans}"
     params = {"site": "stackoverflow", "filter": "withbody"}
-    response = requests.get(api_url, params=params)
+    response = requests.get(url, params=params)
     response.raise_for_status()
     data = response.json()
 
+    url = f"https://api.stackexchange.com/2.3/answers/{ans}/comments"
+    response = requests.get(url, params=params)
+    response.raise_for_status()
+    comments = response.json()
+    data["comments"] = comments["items"]
+
     today = datetime.now(tz=UTC).strftime("%Y-%m-%d")
-    outfile = TEMP / f"question_{today}_{question_num}.json"
+    outfile = TEMP / f"answers_{today}_{question_num}.json"
     with Path(outfile).open("w", encoding="utf-8") as fout:
         json.dump(data, fout, indent=2, ensure_ascii=False)
 
