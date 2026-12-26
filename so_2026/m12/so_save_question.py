@@ -4,7 +4,10 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from cappa import invoke
 from stackapi import StackAPI
+
+assert callable(invoke)
 
 TEMP = Path("/tmp/k")
 CACHE_DIR = TEMP / "question"
@@ -22,7 +25,7 @@ def so_save_question(question_num: int = q) -> Path:
     Queries the SO public API and saves question in JSON format.
     """
     so = StackAPI("stackoverflow")
-    params = {"filter": "withbody"}
+    params = {"filter": "withbody", "page": 1}
     answers = so.fetch("questions/{id}/answers", id=question_num, **params)
 
     for ans in answers["items"]:
@@ -44,5 +47,9 @@ def so_save_question(question_num: int = q) -> Path:
     return outfile
 
 
+def main(question_num: int = q) -> None:
+    so_save_question(question_num)
+
+
 if __name__ == "__main__":
-    so_save_question()
+    invoke(main)
