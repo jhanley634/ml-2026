@@ -15,13 +15,11 @@ CACHE_DIR = TEMP / "question"
 
 TTL = 86_400
 
+# 80024259
 # https://api.stackexchange.com/2.3/answer/80024289/?pagesize=100&page=1&filter=withbody&site=stackoverflow
 
-# q = 80024259
-q = 80024660
 
-
-def so_save_question(question_num: int = q) -> Path:
+def so_save_question(question_num: int) -> Path:
     """
     Queries the SO public API and saves question in JSON format.
     """
@@ -48,8 +46,11 @@ def so_save_question(question_num: int = q) -> Path:
     return outfile
 
 
+dashes = "-" * 30
+
+
 def display_question(infile: Path) -> None:
-    """Formats a SO question and displays it nicely."""
+    """Formats the display of a SO question."""
     with infile.open(encoding="utf-8") as fin:
         question = json.load(fin)
 
@@ -58,30 +59,35 @@ def display_question(infile: Path) -> None:
         print(f"No question data found in {infile}")
         raise ValueError
 
+    assert len(items) == 1, len(items)
     q = items[0]
     print(q["title"])
     print(q["link"])
     print()
 
-    owner = q.get("owner", {})
-    if owner:
-        rep = owner["reputation"]
-        print(f"asked by   {owner['display_name']} ({rep:,})")
-        print()
+    owner = q["owner"]
+    name = owner["display_name"]
+    rep = owner["reputation"]
+    print(f"asked by   {name} ({rep:,})\n")
 
     tags = [f"[{tag}]" for tag in q.get("tags", [])]
     if tags:
         print(", ".join(tags))
         print()
 
-    dashes = "-" * 50
     print("Question:")
-    print(dashes)
+    print(dashes + dashes)
     print(q["body"])
-    print(dashes)
+    print(dashes + dashes)
     print()
 
-    answers = q.get("answers", [])
+    q_comments = question.get("comments", [])
+    if q_comments:
+        print("\nQuestion Comments:")
+        print(dashes)
+        _display_comments(q_comments)
+
+    answers = question.get("answers", [])
     if answers:
         print(f"Answers ({len(answers)}):")
         print(dashes)
@@ -89,21 +95,11 @@ def display_question(infile: Path) -> None:
         for i, answer in enumerate(answers, 1):
             _display_answer(answer, i)
 
-    q_comments = question.get("comments", [])
-    if q_comments:
-        print("\nQuestion Comments:")
-        print(dashes)
-        for comment in q_comments:
-            comment_owner = comment.get("owner", {})
-            comment_body = comment.get("body", "")
-            if comment_body:
-                print(f"{comment_owner.get('display_name', 'Unknown User')}: {comment_body}")
-
 
 def _display_answer(answer: dict[str, Any], answer_index: int) -> None:
     """Displays a single answer, along with its comments."""
     print(f"\nAnswer {answer_index}:")
-    print("-" * 30)
+    print(dashes)
 
     print("By: ", answer["owner"])
 
@@ -118,13 +114,17 @@ def _display_answer(answer: dict[str, Any], answer_index: int) -> None:
         comments: list[dict[str, Any]] = answer["comments"]
         if comments:
             print("\nComments:")
-            for comment in comments:
-                comment_owner = comment["owner"]
-                comment_body = comment["body"]
-                print(f"  {comment_owner['display_name']}: {comment_body}")
+            _display_comments(comments)
 
 
-def main(question_num: int = q) -> None:
+def _display_comments(comments: list[dict[str, Any]]) -> None:
+    for comment in comments:
+        name = comment["owner"]["display_name"]
+        text = comment["body"]
+        print(f" - {name}: {text}")
+
+
+def main(question_num: int = 80_024_660) -> None:
     file = so_save_question(question_num)
     display_question(file)
 
