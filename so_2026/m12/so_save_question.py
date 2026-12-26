@@ -47,8 +47,84 @@ def so_save_question(question_num: int = q) -> Path:
     return outfile
 
 
+def display_question(infile: Path) -> None:
+    """Formats a SO question and displays it nicely."""
+    with infile.open(encoding="utf-8") as fin:
+        question = json.load(fin)
+
+    items = question.get("items", [])
+    if not items:
+        print(f"No question data found in {infile}")
+        raise ValueError
+
+    q = items[0]
+    print(q["title"])
+    print(q["link"])
+    print()
+
+    owner = q.get("owner", {})
+    if owner:
+        rep = owner["reputation"]
+        print(f"asked by   {owner['display_name']} ({rep:,})")
+        print()
+
+    tags = q.get("tags", [])
+    if tags:
+        print(f"Tags: {', '.join(tags)}")
+        print()
+
+    dashes = "-" * 50
+    print("Question:")
+    print(dashes)
+    print(q["body"])
+    print(dashes)
+    print()
+
+    answers = q.get("answers", [])
+    if answers:
+        print(f"Answers ({len(answers)}):")
+        print(dashes)
+
+        for i, answer in enumerate(answers, 1):
+            print(f"\nAnswer {i}:")
+            print("-" * 30)
+
+            answer_owner = answer.get("owner", {})
+            if answer_owner:
+                print(f"By: {answer_owner.get('display_name', 'Unknown User')}")
+
+            score = answer.get("score", 0)
+            print(f"Score: {score}")
+
+            answer_body = answer.get("body", "")
+            if answer_body:
+                print(answer_body)
+
+            comments = answer.get("comments", [])
+            if comments:
+                print("\nComments:")
+                for comment in comments:
+                    comment_owner = comment.get("owner", {})
+                    comment_body = comment.get("body", "")
+                    if comment_body:
+                        print(
+                            f"  {comment_owner.get('display_name', 'Unknown User')}: {comment_body}",
+                        )
+
+    q_comments = question.get("comments", [])
+    if q_comments:
+        print("\nQuestion Comments:")
+        print(dashes)
+        for comment in q_comments:
+            comment_owner = comment.get("owner", {})
+            comment_body = comment.get("body", "")
+            if comment_body:
+                print(f"{comment_owner.get('display_name', 'Unknown User')}: {comment_body}")
+
+
 def main(question_num: int = q) -> None:
-    so_save_question(question_num)
+    file = so_save_question(question_num)
+    display_question(file)
 
 
 if __name__ == "__main__":
