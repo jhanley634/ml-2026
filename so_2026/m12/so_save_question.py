@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from cappa import invoke
 from stackapi import StackAPI
@@ -68,9 +69,9 @@ def display_question(infile: Path) -> None:
         print(f"asked by   {owner['display_name']} ({rep:,})")
         print()
 
-    tags = q.get("tags", [])
+    tags = [f"[{tag}]" for tag in q.get("tags", [])]
     if tags:
-        print(f"Tags: {', '.join(tags)}")
+        print(", ".join(tags))
         print()
 
     dashes = "-" * 50
@@ -86,30 +87,7 @@ def display_question(infile: Path) -> None:
         print(dashes)
 
         for i, answer in enumerate(answers, 1):
-            print(f"\nAnswer {i}:")
-            print("-" * 30)
-
-            answer_owner = answer.get("owner", {})
-            if answer_owner:
-                print(f"By: {answer_owner.get('display_name', 'Unknown User')}")
-
-            score = answer.get("score", 0)
-            print(f"Score: {score}")
-
-            answer_body = answer.get("body", "")
-            if answer_body:
-                print(answer_body)
-
-            comments = answer.get("comments", [])
-            if comments:
-                print("\nComments:")
-                for comment in comments:
-                    comment_owner = comment.get("owner", {})
-                    comment_body = comment.get("body", "")
-                    if comment_body:
-                        print(
-                            f"  {comment_owner.get('display_name', 'Unknown User')}: {comment_body}",
-                        )
+            _display_answer(answer, i)
 
     q_comments = question.get("comments", [])
     if q_comments:
@@ -120,6 +98,30 @@ def display_question(infile: Path) -> None:
             comment_body = comment.get("body", "")
             if comment_body:
                 print(f"{comment_owner.get('display_name', 'Unknown User')}: {comment_body}")
+
+
+def _display_answer(answer: dict[str, Any], answer_index: int) -> None:
+    """Displays a single answer, along with its comments."""
+    print(f"\nAnswer {answer_index}:")
+    print("-" * 30)
+
+    print("By: ", answer["owner"])
+
+    score = answer.get("score", 0)
+    print(f"Score: {score}")
+
+    answer_body = answer.get("body", "")
+    if answer_body:
+        print(answer_body)
+
+    if answer.get("comments"):
+        comments: list[dict[str, Any]] = answer["comments"]
+        if comments:
+            print("\nComments:")
+            for comment in comments:
+                comment_owner = comment["owner"]
+                comment_body = comment["body"]
+                print(f"  {comment_owner['display_name']}: {comment_body}")
 
 
 def main(question_num: int = q) -> None:
