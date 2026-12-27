@@ -1,8 +1,8 @@
 import unittest
 
-# ruff: ignore[camelcase-imported-as-lowercase]
+# ruff: ignore[camel-case-imported-as-lowercase]
 from roman import fromRoman as from_roman
-from roman import toRoman as to_roman  # ruff: ignore[camelcase-imported-as-lowercase]
+from roman import toRoman as to_roman  # ruff: ignore[camel-case-imported-as-lowercase]
 
 from so_2026.m11.roman_numerals import roman_to_decimal
 
